@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <h1>🧠 Quiz Generator</h1>
+
+    <textarea id="content" placeholder="Paste your biology text here..."></textarea>
+
+    <button onclick="generateQuiz()">Generate Quiz</button>
+
+    <div id="quiz"></div>
+  </div>
+
+  <script>
+    async function generateQuiz() {
+      const content = document.getElementById("content").value;
+
+      if (!content) {
+        alert("Please enter some text!");
+        return;
+      }
+
+      try {
+        const res = await fetch("https://quiz-bioeduc.onrender.com/quiz", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ content })
+        });
+
+        console.log("Status:", res.status);
+
+        const data = await res.json();
+        console.log(data);
+
+        const quizDiv = document.getElementById("quiz");
+        quizDiv.innerHTML = "";
+
+        data.forEach((q, index) => {
+          const div = document.createElement("div");
+          div.className = "question";
+
+          div.innerHTML = `
+            <h3>${index + 1}. ${q.question}</h3>
+            <ul>
+              ${q.options.map(opt => `<li>${opt}</li>`).join("")}
+            </ul>
+          `;
+
+          quizDiv.appendChild(div);
+        });
+
+      } catch (err) {
+        console.error(err);
+        alert("Error connecting to API");
+      }
+    }
+  </script>
+
+</body>
+</html>
